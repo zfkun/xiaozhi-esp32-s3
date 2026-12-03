@@ -61,8 +61,8 @@ jobs:
 
           CHANGED_FILE="$RUNNER_TEMP/changed-files.txt"
           echo "main/boards/zfkun-s3-v1/config.h" > "$CHANGED_FILE"
-          echo "main/boards/zfkun-s3-v2/board.c" >> "$CHANGED_FILE"
-          echo "main/boards/zfkun-s3-v2-lcd/board.h" >> "$CHANGED_FILE"
+          echo "main/boards/zfkun-s3-v2/config.h" >> "$CHANGED_FILE"
+          echo "main/boards/zfkun-s3-v2-lcd/config.h" >> "$CHANGED_FILE"
 
           cat "$CHANGED_FILE"
 

@@ -680,13 +680,13 @@ choice BOARD_TYPE
         bool "Zhengchen AI Camera Wi-Fi (征辰科技)"
         depends on IDF_TARGET_ESP32S3
     config BOARD_TYPE_ZFKUN_S3_V1
-        bool "小智S3 双麦 (普通)"
+        bool "Zfkun S3 V1 (普通)"
         depends on IDF_TARGET_ESP32S3
     config BOARD_TYPE_ZFKUN_S3_V2
-        bool "小智S3 双麦 (经典)"
+        bool "Zfkun S3 V2 (经典)"
         depends on IDF_TARGET_ESP32S3
     config BOARD_TYPE_ZFKUN_S3_V2_LCD
-        bool "小智S3 双麦 (经典 LCD)"
+        bool "Zfkun S3 V2 LCD (经典 LCD)"
         depends on IDF_TARGET_ESP32S3
 endchoice
 
