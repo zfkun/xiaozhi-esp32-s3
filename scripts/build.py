@@ -872,8 +872,6 @@ def _collect_variants(
 
     for cfg_path in sorted(_BOARDS_DIR.rglob(config_filename)):
         board_dir = cfg_path.parent
-        if not board_dir.name.startswith("zfkun-s3-"):
-            continue
         if board_dir.name == "common":
             continue
         board = board_dir.relative_to(_BOARDS_DIR).as_posix()
