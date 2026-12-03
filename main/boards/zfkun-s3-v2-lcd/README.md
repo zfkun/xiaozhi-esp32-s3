@@ -2,8 +2,14 @@
 
 ## 自动编译
 
+v2.4.2 (不含) 之前
 ```
 python scripts/release.py zfkun-s3-v2-lcd
+```
+
+v2.4.2 (含) 之后 (需要交互式选择变体)
+```
+python scripts/build.py zfkun-s3-v2-lcd --zip
 ```
 
 > 产出的固件中 `*-debug-for-v1` 是兼容初版V1.0板子调试LCD用的, 一般用不到

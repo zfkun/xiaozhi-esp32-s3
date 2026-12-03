@@ -2,8 +2,14 @@
 
 ## 自动编译
 
+v2.4.2 (不含) 之前
 ```
 python scripts/release.py zfkun-s3-v1
+```
+
+v2.4.2 (含) 之后 (需要交互式选择变体)
+```
+python scripts/build.py zfkun-s3-v1 --zip
 ```
 
 ## 手工编译
