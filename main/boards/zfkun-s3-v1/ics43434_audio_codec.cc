@@ -25,6 +25,10 @@ Ics43434AudioCodec::Ics43434AudioCodec(
     // output_channels_ = 1;  // speaker mono
     input_reference_ = input_reference; // whether AFE expects reference channel
     
+    // 预分配 I2S 双声道接收缓冲区，避免 Read() 使用大尺寸栈数组
+    // 512 帧 × 2 声道
+    bit32_buffer_.resize(512 * input_channels_);
+
     // Initialize ref_ring_ if input reference is needed
     // Size the buffer to hold approximately 50ms of audio data
     if (input_reference_) {
@@ -118,72 +122,113 @@ Ics43434AudioCodec::~Ics43434AudioCodec() {
 
 
 int Ics43434AudioCodec::Read(int16_t* dest, int samples) {
-    // 根据samples参数计算实际需要读取的帧数
-    int output_channels = 1; // AFE只需要1个麦克风通道
-    if (input_reference_) {
-        output_channels++; // 如果需要参考信号，则输出通道数加1
+    // 检查输入参数
+    if (dest == nullptr || samples <= 0 || rx_handle_ == nullptr) {
+        return 0;
     }
-    
+
+    // AFE 需要一个麦克风通道
+    int output_channels = 1;
+
+    // 如果需要 AEC 参考信号，则输出通道数为 2
+    if (input_reference_) {
+        output_channels++;
+    }
+
+    // 根据 samples 计算实际需要读取的帧数
     int frames_requested = samples / output_channels;
-    
-    // 限制最大帧数以避免大内存分配
-    const int max_frames = 512;
+
+    // 限制最大帧数，确保不超过预分配缓冲区容量
+    const int max_frames = static_cast<int>(
+        bit32_buffer_.size() / input_channels_
+    );
+
     if (frames_requested > max_frames) {
         frames_requested = max_frames;
     }
-    
-    // 使用栈上数组避免动态内存分配
-    int32_t bit32_buffer[512 * 2]; // 最多支持立体声输入
-    
-    size_t bytes_read;
-    esp_err_t ret = i2s_channel_read(rx_handle_, bit32_buffer, 
-                                    frames_requested * input_channels_ * sizeof(int32_t), 
-                                    &bytes_read, portMAX_DELAY);
+
+    if (frames_requested <= 0 || input_channels_ <= 0) {
+        return 0;
+    }
+
+    // 使用类成员缓冲区，避免在任务栈上分配 4096 字节数组
+    size_t bytes_read = 0;
+
+    const size_t bytes_to_read =
+        static_cast<size_t>(frames_requested) *
+        input_channels_ *
+        sizeof(int32_t);
+
+    esp_err_t ret = i2s_channel_read(
+        rx_handle_,
+        bit32_buffer_.data(),
+        bytes_to_read,
+        &bytes_read,
+        portMAX_DELAY
+    );
+
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "I2S read failed: %d", ret);
         return 0;
     }
 
-    int samples_read = bytes_read / sizeof(int32_t);
+    // 计算实际读取的帧数
+    int samples_read = static_cast<int>(bytes_read / sizeof(int32_t));
     int frames_got = samples_read / input_channels_;
-    
+
+    // 防止异常读取长度导致越界
+    if (frames_got > frames_requested) {
+        frames_got = frames_requested;
+    }
+
     if (input_reference_) {
-        // 需要提供参考信号给AEC
+        // 需要提供参考信号给 AEC
         for (int f = 0; f < frames_got; f++) {
-            // 转换并拷贝麦克风数据 (从立体声到单声道)
-            int32_t left = bit32_buffer[f * input_channels_] >> 12;
-            int32_t right = bit32_buffer[f * input_channels_ + 1] >> 12;
-            
-            // 使用抽象的音频处理方法
+            // 转换并拷贝麦克风数据（从立体声到单声道）
+            int32_t left =
+                bit32_buffer_[f * input_channels_] >> 12;
+
+            int32_t right =
+                bit32_buffer_[f * input_channels_ + 1] >> 12;
+
+            // 麦克风数据处理
             dest[f * 2] = ProcessStereoToMono(left, right);
-            
-            // 添加参考信号 (扬声器输出用于AEC)
+
+            // 添加参考信号（扬声器输出用于 AEC）
             std::lock_guard<std::mutex> lock(ref_mutex_);
+
             if (!ref_ring_.empty()) {
-                size_t ref_pos = (ref_read_pos_ + f) % ref_ring_.size();
+                size_t ref_pos =
+                    (ref_read_pos_ + f) % ref_ring_.size();
+
                 dest[f * 2 + 1] = ref_ring_[ref_pos];
             } else {
                 dest[f * 2 + 1] = 0;
             }
         }
-        
-        // 更新ref_read_pos_
+
+        // 更新 ref_read_pos_
         if (!ref_ring_.empty()) {
             std::lock_guard<std::mutex> lock(ref_mutex_);
-            ref_read_pos_ = (ref_read_pos_ + frames_got) % ref_ring_.size();
+
+            ref_read_pos_ =
+                (ref_read_pos_ + frames_got) % ref_ring_.size();
         }
-        
+
         return frames_got * 2;
+
     } else {
         // 不需要参考信号，只拷贝麦克风数据
         for (int f = 0; f < frames_got; f++) {
-            int32_t left = bit32_buffer[f * input_channels_] >> 12;
-            int32_t right = bit32_buffer[f * input_channels_ + 1] >> 12;
-            
-            // 使用抽象的音频处理方法
+            int32_t left =
+                bit32_buffer_[f * input_channels_] >> 12;
+
+            int32_t right =
+                bit32_buffer_[f * input_channels_ + 1] >> 12;
+
             dest[f] = ProcessStereoToMono(left, right);
         }
-        
+
         return frames_got;
     }
 }

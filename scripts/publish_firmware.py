@@ -72,9 +72,14 @@ def create_manifest(version, source_sha, idf_version):
         raise ValueError("Release source must be a complete commit SHA")
     if idf_version < (6, 1, 0):
         raise ValueError("Full releases require ESP-IDF 6.1 or later")
-    variants = build._collect_variants(idf_version=idf_version)
+
+    variants = [
+        variant
+        for variant in build._collect_variants(idf_version=idf_version)
+        if variant["board"].startswith("zfkun-s3-")
+    ]
     if not variants or len(variants) > 256:
-        raise ValueError("Release matrix must contain between 1 and 256 variants")
+        raise ValueError("Release matrix must contain between 1 and 256 zfkun-s3-* variants")
     matrix = [{key: v[key] for key in ("board", "name", "full_name", "target")}
               for v in variants]
     return {

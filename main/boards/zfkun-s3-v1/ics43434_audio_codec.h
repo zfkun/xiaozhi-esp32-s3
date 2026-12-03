@@ -38,6 +38,9 @@ private:
     size_t ref_read_pos_ = 0;
     std::mutex ref_mutex_;
 
+    // I2S 双声道接收缓冲区，构造时分配，Read() 中重复使用
+    std::vector<int32_t> bit32_buffer_;
+
     // 当前使用的算法
     AudioProcessingAlgorithm current_algorithm_ = ALGORITHM_NOISE_SUPPRESSION; // 默认使用噪声抑制
 
