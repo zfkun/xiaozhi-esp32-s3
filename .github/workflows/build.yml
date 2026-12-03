@@ -38,31 +38,30 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
         run: |
-          # git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          # CHANGED_FILE="$RUNNER_TEMP/changed-files.txt"
-          # if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-          #   git ls-files > "$CHANGED_FILE"
-          # elif [[ "$EVENT_NAME" == "pull_request" ]]; then
-          #   # Checkout is the synthetic merge commit. Compare the PR branch
-          #   # from its merge base, excluding unrelated updates on main.
-          #   git diff --name-only --no-renames HEAD^1...HEAD^2 > "$CHANGED_FILE"
-          # elif [[ "$BEFORE_SHA" =~ ^0+$ && "$GITHUB_REF" != "refs/heads/main" ]] && \
-          #      BASE_SHA=$(git merge-base HEAD origin/main); then
-          #   # First push of a ci/* branch has an all-zero before SHA.
-          #   git diff --name-only --no-renames "$BASE_SHA" HEAD > "$CHANGED_FILE"
-          # elif [[ -n "$BEFORE_SHA" && ! "$BEFORE_SHA" =~ ^0+$ ]] && \
-          #      git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
-          #   git diff --name-only --no-renames "$BEFORE_SHA" HEAD > "$CHANGED_FILE"
-          # else
-          #   # A missing baseline (e.g. an unavailable force-pushed commit)
-          #   # must not silently omit changed boards.
-          #   git ls-files > "$CHANGED_FILE"
-          # fi
-
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           CHANGED_FILE="$RUNNER_TEMP/changed-files.txt"
-          echo "main/boards/zfkun-s3-v1/config.h" > "$CHANGED_FILE"
-          echo "main/boards/zfkun-s3-v2/config.h" >> "$CHANGED_FILE"
-          echo "main/boards/zfkun-s3-v2-lcd/config.h" >> "$CHANGED_FILE"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            git ls-files > "$CHANGED_FILE"
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            # Checkout is the synthetic merge commit. Compare the PR branch
+            # from its merge base, excluding unrelated updates on main.
+            git diff --name-only --no-renames HEAD^1...HEAD^2 > "$CHANGED_FILE"
+          elif [[ "$BEFORE_SHA" =~ ^0+$ && "$GITHUB_REF" != "refs/heads/main" ]] && \
+               BASE_SHA=$(git merge-base HEAD origin/main); then
+            # First push of a ci/* branch has an all-zero before SHA.
+            git diff --name-only --no-renames "$BASE_SHA" HEAD > "$CHANGED_FILE"
+          elif [[ -n "$BEFORE_SHA" && ! "$BEFORE_SHA" =~ ^0+$ ]] && \
+               git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            git diff --name-only --no-renames "$BEFORE_SHA" HEAD > "$CHANGED_FILE"
+          else
+            # A missing baseline (e.g. an unavailable force-pushed commit)
+            # must not silently omit changed boards.
+            git ls-files > "$CHANGED_FILE"
+          fi
+
+          cat "EVENT_NAME = $EVENT_NAME"
+          cat "BEFORE_SHA = $BEFORE_SHA"
+          cat "GITHUB_REF = $GITHUB_REF"
 
           cat "$CHANGED_FILE"
 

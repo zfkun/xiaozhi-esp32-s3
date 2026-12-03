@@ -667,6 +667,15 @@ choice BOARD_TYPE
     config BOARD_TYPE_ZECTRIX_S3_EPAPER_4_2
         bool "Zectrix S3 ePaper 4.2"
         depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_ZFKUN_S3_V1
+        bool "Zfkun S3 V1 (普通)"
+        depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_ZFKUN_S3_V2
+        bool "Zfkun S3 V2 (经典)"
+        depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_ZFKUN_S3_V2_LCD
+        bool "Zfkun S3 V2 LCD (经典 LCD)"
+        depends on IDF_TARGET_ESP32S3
     config BOARD_TYPE_ZHENGCHEN_1_54TFT_ML307
         bool "Zhengchen 1.54-inch TFT ML307 (征辰科技)"
         depends on IDF_TARGET_ESP32S3
@@ -678,15 +687,6 @@ choice BOARD_TYPE
         depends on IDF_TARGET_ESP32S3
     config BOARD_TYPE_ZHENGCHEN_CAM
         bool "Zhengchen AI Camera Wi-Fi (征辰科技)"
-        depends on IDF_TARGET_ESP32S3
-    config BOARD_TYPE_ZFKUN_S3_V1
-        bool "Zfkun S3 V1 (普通)"
-        depends on IDF_TARGET_ESP32S3
-    config BOARD_TYPE_ZFKUN_S3_V2
-        bool "Zfkun S3 V2 (经典)"
-        depends on IDF_TARGET_ESP32S3
-    config BOARD_TYPE_ZFKUN_S3_V2_LCD
-        bool "Zfkun S3 V2 LCD (经典 LCD)"
         depends on IDF_TARGET_ESP32S3
 endchoice
 
