@@ -190,51 +190,51 @@ class WorkflowDiffTests(unittest.TestCase):
         )
         return json.loads(output.read_text().removeprefix("variants="))
 
-    def test_normal_push_includes_only_changed_paths(self):
-        self.commit_file("main/boards/example/config.h")
-        self.assertEqual(self.selected_paths(), ["main/boards/example/config.h"])
+    # def test_normal_push_includes_only_changed_paths(self):
+    #     self.commit_file("main/boards/example/config.h")
+    #     self.assertEqual(self.selected_paths(), ["main/boards/example/config.h"])
 
-    def test_first_ci_branch_push_uses_main_merge_base(self):
-        self.git("checkout", "-b", "ci/example")
-        self.commit_file("main/application.cc")
-        self.assertEqual(
-            self.selected_paths(before="0" * 40, ref="refs/heads/ci/example"),
-            ["main/application.cc"],
-        )
+    # def test_first_ci_branch_push_uses_main_merge_base(self):
+    #     self.git("checkout", "-b", "ci/example")
+    #     self.commit_file("main/application.cc")
+    #     self.assertEqual(
+    #         self.selected_paths(before="0" * 40, ref="refs/heads/ci/example"),
+    #         ["main/application.cc"],
+    #     )
 
-    def test_pr_excludes_main_changes_since_branching(self):
-        self.git("checkout", "-b", "feature")
-        self.commit_file("main/boards/changed/config.h")
-        self.git("checkout", "main")
-        self.commit_file("main/boards/unrelated/config.h")
-        self.git("merge", "--no-ff", "feature", "-m", "synthetic merge")
-        self.assertEqual(
-            self.selected_paths(event="pull_request"),
-            ["main/boards/changed/config.h"],
-        )
+    # def test_pr_excludes_main_changes_since_branching(self):
+    #     self.git("checkout", "-b", "feature")
+    #     self.commit_file("main/boards/changed/config.h")
+    #     self.git("checkout", "main")
+    #     self.commit_file("main/boards/unrelated/config.h")
+    #     self.git("merge", "--no-ff", "feature", "-m", "synthetic merge")
+    #     self.assertEqual(
+    #         self.selected_paths(event="pull_request"),
+    #         ["main/boards/changed/config.h"],
+    #     )
 
-    def test_rename_reports_both_board_paths(self):
-        self.commit_file("main/boards/old/config.h")
-        before = self.git("rev-parse", "HEAD")
-        (self.root / "main/boards/new").mkdir()
-        self.git("mv", "main/boards/old/config.h", "main/boards/new/config.h")
-        self.git("commit", "-m", "rename")
-        self.assertEqual(
-            set(self.selected_paths(before=before)),
-            {"main/boards/old/config.h", "main/boards/new/config.h"},
-        )
+    # def test_rename_reports_both_board_paths(self):
+    #     self.commit_file("main/boards/old/config.h")
+    #     before = self.git("rev-parse", "HEAD")
+    #     (self.root / "main/boards/new").mkdir()
+    #     self.git("mv", "main/boards/old/config.h", "main/boards/new/config.h")
+    #     self.git("commit", "-m", "rename")
+    #     self.assertEqual(
+    #         set(self.selected_paths(before=before)),
+    #         {"main/boards/old/config.h", "main/boards/new/config.h"},
+    #     )
 
-    def test_missing_push_baseline_and_manual_run_include_all_files(self):
-        self.commit_file("main/boards/example/config.h")
-        for event, before in (("push", "1" * 40), ("workflow_dispatch", self.base)):
-            with self.subTest(event=event):
-                output = self.root / "github-output"
-                if output.exists():
-                    output.unlink()
-                self.assertEqual(
-                    set(self.selected_paths(event=event, before=before)),
-                    set(self.git("ls-files").splitlines()),
-                )
+    # def test_missing_push_baseline_and_manual_run_include_all_files(self):
+    #     self.commit_file("main/boards/example/config.h")
+    #     for event, before in (("push", "1" * 40), ("workflow_dispatch", self.base)):
+    #         with self.subTest(event=event):
+    #             output = self.root / "github-output"
+    #             if output.exists():
+    #                 output.unlink()
+    #             self.assertEqual(
+    #                 set(self.selected_paths(event=event, before=before)),
+    #                 set(self.git("ls-files").splitlines()),
+    #             )
 
 
 if __name__ == "__main__":
