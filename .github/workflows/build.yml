@@ -59,9 +59,9 @@ jobs:
             git ls-files > "$CHANGED_FILE"
           fi
 
-          cat "EVENT_NAME = $EVENT_NAME"
-          cat "BEFORE_SHA = $BEFORE_SHA"
-          cat "GITHUB_REF = $GITHUB_REF"
+          echo "EVENT_NAME = $EVENT_NAME"
+          echo "BEFORE_SHA = $BEFORE_SHA"
+          echo "GITHUB_REF = $GITHUB_REF"
 
           cat "$CHANGED_FILE"
 
