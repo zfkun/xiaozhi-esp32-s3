@@ -5,8 +5,6 @@
         {
             "name": "zfkun-s3-v2-lcd-240x240",
             "sdkconfig_append": [
-                "CONFIG_LANGUAGE_ZH_CN=y",
-                "CONFIG_SR_WN_WN9S_NIHAOXIAOZHI=y",
                 "CONFIG_USE_DEVICE_AEC=y",
                 "CONFIG_USE_AUDIO_PROCESSOR=y",
                 "CONFIG_LCD_ST7789_240X240=y",
@@ -17,8 +15,6 @@
         {
             "name": "zfkun-s3-v2-lcd-240x240-debug-for-v1",
             "sdkconfig_append": [
-                "CONFIG_LANGUAGE_ZH_CN=y",
-                "CONFIG_SR_WN_WN9S_NIHAOXIAOZHI=y",
                 "CONFIG_USE_DEVICE_AEC=y",
                 "CONFIG_USE_AUDIO_PROCESSOR=y",
                 "CONFIG_LCD_ST7789_240X240=y",
